@@ -1,0 +1,82 @@
+# ----------------------------------------------------------------------------
+# Discovery configuration for `python -m opcua_bridge.discover`.
+# Edit this file; the CLI just points to it.
+# ----------------------------------------------------------------------------
+
+# Path to bridge.yaml. Discover reads the opcua: section for the endpoint
+# + security used during the walk.
+bridge: "opcua_bridge/config/bridge.yaml"
+
+# Where to write the generated mapping
+output:    "opcua_bridge/config/mapping.yaml"
+overwrite: true
+
+# Where to start browsing
+root:      "ns=0;i=84"  # null = Objects folder (root) e.g. root UAExpert ns=0;i=84 |  e.g. "ns=4;s=Demo.BoilerDemo" | ns=4;s=Demo.CTT compliance demo
+namespace: null          # null = all namespaces         |  e.g. 2
+max_depth: 200
+
+# Noise control
+skip_server: true        # prune the standard Server diagnostics subtree (i=2253)
+
+# What to emit (both = one cycle, both kinds of Things in the output)
+include_structs: true    # Variable nodes whose value is a custom struct  -> mode: struct
+include_scalars: true    # Object nodes with scalar Variable children     -> mode: scalar
+
+# Struct-mode option
+flatten_structs: true   # true = expand nested structs into dotted source paths
+
+# Tree-mode behavior: emit Object Things even when they have no scalar
+# children, so the OPC-UA hierarchy can be reproduced as a TWX Network.
+# Empty subtrees (folders with no descendant carrying any data) are still
+# pruned automatically.
+emit_empty_folders: false
+
+# Skip OPC-UA array variables. When false (recommended), a primitive array
+# (Double[], Int32[], DateTime[], ...) becomes an INFOTABLE property backed by a
+# single-column DataShape <Thing>.<prop>_DS (one row per element) — the same
+# treatment struct arrays already get. Set true to drop array variables entirely.
+skip_arrays: false
+
+# Prefix every Thing name (and Network parent reference) with this string.
+# TWX reserves a few generic names like "Server" — naming a user Thing the
+# same silently breaks Network import. Set a prefix to avoid the collision.
+# Example: "OpcUa_"  ->  "Server" becomes "OpcUa_Server"
+thing_prefix: "UADemo."
+
+# ----------------------------------------------------------------------------
+# Excluded subtrees. List the NodeId of any folder/object whose entire subtree
+# you want to drop from the mapping. The walk does not descend into excluded
+# nodes, so all their children are pruned automatically.
+#
+# Format: full NodeId strings, exactly as they appear in mapping.yaml.
+# Example uncomment lines below to skip the UADemo stress-test folders and
+# CTT compliance subtree:
+# ----------------------------------------------------------------------------
+exclude:
+  #- "ns=4;s=Demo.Static"
+  #- "nns=4;s=Demo.Dynamic"
+  #- "ns=4;s=Demo.History"  
+  #- "ns=4;s=Demo.Methods"
+  #- "ns=4;s=Demo.Events"  
+  #- "ns=4;s=Demo.AccessRights"
+  #- "ns=4;s=Demo.Massfolder_Static"
+  #- "ns=4;s=Demo.Massfolder_Dynamic"
+  #- "ns=4;s=Demo.DynamicNodes"
+  #- "ns=4;s=Demo.BoilerDemo"
+  #- "ns=4;s=Demo.CTT"
+  #- "ns=4;s=Demo.UnicodeTest"
+  #- "ns=4;s=Demo.Icon"
+  #- "ns=4;s=Demo.Images"
+  #- "ns=4;s=Demo.WorkOrder"
+  
+
+# ----------------------------------------------------------------------------
+# Logging (used by `python -m opcua_bridge.discover`).
+# Each level: DEBUG | INFO | WARNING | ERROR.
+# CLI flags --log-level / --asyncua-log-level / --file-log-level override.
+# ----------------------------------------------------------------------------
+logging:
+  bridge:  "ERROR"        # discover module console output
+  asyncua: "ERROR"     # asyncua console+file (DEBUG dumps raw UA traffic)
+  file:    "ERROR"        # what's captured into out/opcua.log for discover
